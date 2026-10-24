@@ -186,7 +186,7 @@ draw_current_graph(average_data, axes[11], "The average of Years 1840-1850")
 # leave 10% of the page for the title and 10% of the page for the legend 
 plt.subplots_adjust(left=0.05, right=0.95, top=0.90, bottom=0.16, hspace=0.35, wspace=0.20)
 # give the page a title in bold that matches the original title 
-fig.suptitle("Temperature and Mortality of London (1840–1850)", fontsize=17, fontweight="bold",y=0.97)
+fig.suptitle("Temperature and Mortality of London (1840-1850)", fontsize=17, fontweight="bold",y=0.97)
 
 # make an array of colour labels for the legend to show what the different colours in the charts mean 
 coloured_legend_labels = [
