@@ -47,7 +47,7 @@ bubble_chart = figure(
 
 
 # draw bubbles for each row in the CSV file, and when bubbles are selected make them turn 
-# orange and make the none selected dots fade 
+# purple and make the none selected dots fade 
 bubbles = bubble_chart.scatter(
     x="Price / Million Tokens",
     y="Benchmark (MMLU)",
@@ -56,7 +56,8 @@ bubbles = bubble_chart.scatter(
     fill_color="cadetblue",
     line_color="black",
     alpha=0.5, 
-    selection_color="darkorange",
+    selection_fill_color="darkmagenta",
+    selection_line_color="black",
     selection_alpha=1,
     nonselection_alpha=0.12,
 )
@@ -98,16 +99,16 @@ selected_models_chart = figure(
     toolbar_location=None,
 )
 
-# draw one line per CSV row, makes the lines blue before selection and then turns them orange and not seethrough when seclected while the other lines fade
+# draw one line per CSV row, makes the lines blue before selection and then turns them purple and not seethrough when seclected while the other lines fade
 selected_models_chart.multi_line(
     xs="line_x",
     ys="line_y",
     source=source,
     line_color="cadetblue",
     line_alpha=0.20,
-    selection_line_color="darkorange",
+    selection_line_color="darkmagenta",
     selection_line_alpha=1,
-    selection_line_width=3,
+    selection_line_width=2,
     nonselection_line_alpha=0.05,
 )
 
@@ -189,7 +190,7 @@ for axis_position, column_name in enumerate(chart_columns):
 instructions = Div(width=1100, text="""
 <h2 style="margin:0 0 4px 0; text-align:center">Which LLM models offer the best mix of cost and performance?</h2>
 <p style="margin:0; font-size:13px; color:dimgrey">Select your requirements with the sliders and dropdowns or drag a box around bubbles to select models, whichever you use last will be shown. 
-Selected models will turn orange in both charts and be shown in the table below, which you can sort by clicking on column headings.
+Selected models will turn purple in both charts and be shown in the table below, which you can sort by clicking on column headings.
 Hover over a bubble or line for exact values. Click the reset button (circular arrow) in the bubble chart's toolbar to clear the selected values and requirements. Bubble size shows context window size.</p>
 """)
 # the table showing everything that is selected 
