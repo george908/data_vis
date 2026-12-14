@@ -37,8 +37,8 @@ selected_source = ColumnDataSource(data=dict(source.data))
 # setting up the chart with the right labels and box selection and reseting functionality
 bubble_chart = figure(
     title="Price vs MMLU performance",
-    width=500,
-    height=500,
+    width=540,
+    height=420,
     x_axis_label="Price per million tokens (US$)",
     y_axis_label="MMLU score",
     tools="box_select,reset",
@@ -53,7 +53,7 @@ bubbles = bubble_chart.scatter(
     y="Benchmark (MMLU)",
     size="Bubble Size",
     source=source,
-    fill_color="blue",
+    fill_color="cadetblue",
     line_color="black",
     alpha=0.5, 
     selection_color="darkorange",
@@ -86,12 +86,13 @@ hover_bubbles = bubble_chart.scatter(
 bubble_chart.select_one(BoxSelectTool).renderers = [bubbles]
 bubble_chart.add_tools(HoverTool(renderers=[hover_bubbles], tooltips=hover_values, visible=False))
 bubble_chart.toolbar.logo = None
+bubble_chart.axis.axis_label_text_font_style = "normal"
 
 # set up the selected models chart
 selected_models_chart = figure(
-    title="Results of the selected models over the 4 main attributes (higher is better on every axis)",
-    width=500,
-    height=500,
+    title="Selected models on four attributes (higher is better on every axis)",
+    width=560,
+    height=420,
     x_range=(-0.15, 3.45),
     y_range=(-0.05, 1.05),
     toolbar_location=None,
@@ -102,8 +103,8 @@ selected_models_chart.multi_line(
     xs="line_x",
     ys="line_y",
     source=source,
-    line_color="blue",
-    line_alpha=0.25,
+    line_color="cadetblue",
+    line_alpha=0.20,
     selection_line_color="darkorange",
     selection_line_alpha=1,
     selection_line_width=3,
@@ -142,7 +143,7 @@ source.selected.js_on_change("indices", CustomJS(args=dict(source=source, select
 # get the vertical bars and name them 
 selected_models_chart.xaxis.ticker = FixedTicker(ticks=axis_positions)
 selected_models_chart.xaxis.major_label_overrides = {
-    0: "Price per Million Tokens",
+    0: "Price per million tokens",
     1: "MMLU score",
     2: "Speed (tokens/sec)",
     3: "Context (tokens)",
@@ -168,7 +169,10 @@ for axis_position, column_name in enumerate(chart_columns):
         # log, scale to 0-1, flip price
         if column_name == "Context Window":
             height = (np.log10(real_value) - low) / (high - low)
-            text = f"{real_value / 1000:,.0f}k"
+            if real_value >= 1000000:
+                text = f"{real_value / 1000000:g}M"
+            else:
+                text = f"{real_value / 1000:,.0f}k"
         else:
             height = (real_value - low) / (high - low)
             if column_name == "Price / Million Tokens":
@@ -182,11 +186,11 @@ for axis_position, column_name in enumerate(chart_columns):
 
 
 # title and instructions to actual read the chart if you are a reader
-instructions = Div(width=1000, text="""
-<h2>Which LLM models offer the best mix of cost and performance?</h2>
-<p>Select your requirements with the sliders and dropdowns or drag a box around bubbles to select models, whichever you use last will be shown. 
+instructions = Div(width=1100, text="""
+<h2 style="margin:0 0 4px 0; text-align:center">Which LLM models offer the best mix of cost and performance?</h2>
+<p style="margin:0; font-size:13px; color:dimgrey">Select your requirements with the sliders and dropdowns or drag a box around bubbles to select models, whichever you use last will be shown. 
 Selected models will turn orange in both charts and be shown in the table below, which you can sort by clicking on column headings.
-Hover over a bubble or line for exact values. Click the reset button (↻) in the bubble chart's toolbar to clear the selected values and requirements. Bubble size shows context window size.</p>
+Hover over a bubble or line for exact values. Click the reset button (circular arrow) in the bubble chart's toolbar to clear the selected values and requirements. Bubble size shows context window size.</p>
 """)
 # the table showing everything that is selected 
 table_columns = [
@@ -199,14 +203,14 @@ table_columns = [
     TableColumn(field="Context Window", title="Context", formatter=NumberFormatter(format="0,0")),
     TableColumn(field="Open Source Text", title="Open source"),
 ]
-selected_table = DataTable(source=selected_source, columns=table_columns, width=1000, height=200, index_position=None)
+selected_table = DataTable(source=selected_source, columns=table_columns, width=1100, height=150, index_position=None)
 
 # 2 sliders and 2 drop downs to restrict the LLM models shown
 price_slider = RangeSlider(title="Price per million tokens ($)", start=0, end=30, step=1, value=(0, 30), width=200)
 mmlu_slider = Slider(title="Minimum MMLU score", start=60, end=94, step=1, value=60, width=200)
 context_select = Select(title="Minimum context window", value="128000", width=200, options=[("128000", "128k"), ("256000", "256k"), ("1000000", "1M"), ("2000000", "2M")])
 open_source_select = Select(title="Open source", value="Any", width=200, options=[("Any", "Any"), ("Yes", "Open source"), ("No", "Not open source")])
-match_count = Div(text="200 of 200 models match these requirements", width=200)
+match_count = Div(text="200 of 200 models match these requirements", width=290, align="end")
 
 # runs evertime a requirement changes to select the new models that meet the new requirements 
 filter_callback = CustomJS(args=dict(source=source, price=price_slider, mmlu=mmlu_slider, context=context_select, open_source=open_source_select, count=match_count),
@@ -269,20 +273,19 @@ bubble_chart.js_on_event("reset", CustomJS(
 
 #  a key with bubbles the same size as in the chart 
 key_contexts = [128000, 1000000, 2000000]
-max_context = data["Context Window"].max()
-key_sizes = []
-for context in key_contexts:
-    diameter = 25 * np.sqrt(context / max_context)
-    key_sizes.append(diameter)
-size_key = figure(title="Bubble size = context window size", width=500, height=100, x_range=(-0.5, 2.5), y_range=(0, 1), toolbar_location=None)
-size_key.scatter(x=[0, 1, 2], y=[0.5, 0.5, 0.5], size=key_sizes, fill_color="blue", line_color="black", alpha=0.5)
-
+key_sizes = [25 * np.sqrt(context / data["Context Window"].max()) for context in key_contexts]
+size_key = figure(title="Bubble area = context window", width=400, height=70, x_range=(0, 6.6), y_range=(0, 1), toolbar_location=None)
+size_key.scatter(x=[0.3, 2.3, 4.4], y=[0.5, 0.5, 0.5], size=key_sizes, fill_color="cadetblue", line_color="black", alpha=0.5)
+size_key.text(x=[0.45, 2.55, 4.72], y=[0.5, 0.5, 0.5], text=["128k tokens", "1M tokens", "2M tokens"], text_baseline="middle", text_font_size="8pt")
 # put a label on the 3 bubbles on the bottom and then hide everything else that is supposed to be shown in the chart 
-size_key.xaxis.ticker = FixedTicker(ticks=[0, 1, 2])
-size_key.xaxis.major_label_overrides = {0: "128k tokens", 1: "1M tokens", 2: "2M tokens"}
-size_key.yaxis.visible = False
+size_key.axis.visible = False
 size_key.grid.visible = False
-size_key.outline_line_color = None
+size_key.title.text_font_style = "normal"
+size_key.outline_line_color = "lightgrey"
+
+# put the titles of the charts in the center
+bubble_chart.title.align = "center"
+selected_models_chart.title.align = "center"
 
 # show the bokeh charts as a HTML file
 output_file("llm_comparison.html", title="LLM comparison", mode="inline")
