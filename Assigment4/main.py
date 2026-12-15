@@ -7,6 +7,8 @@ from bokeh.layouts import row, column
 
 data = pd.read_csv("llm_comparison_dataset.csv")
 
+print(data.shape, data["Model"].nunique(), data["Provider"].nunique())
+
 # get the bubble size and if the data source is pen source or not 
 data["Bubble Size"] = 25 * (np.sqrt(data["Context Window"] / data["Context Window"].max()))
 data["Open Source Text"] = data["Open-Source"].map({1: "Yes", 0: "No"})
@@ -132,7 +134,7 @@ source.selected.js_on_change("indices", CustomJS(args=dict(source=source, select
 
         for (const [column_name, column_values] of Object.entries(source.data)) {
             if (selected_indices.length > 0) {
-                hover_data[column_name] = selected_indices.map(row_index => column_values[row_index]);
+                hover_data[column_name] = selected_indices.filter(row_index => row_index < column_values.length).map(row_index => column_values[row_index]);
             } else {
                 hover_data[column_name] = Array.from(column_values);
             }
@@ -237,7 +239,12 @@ code="""
         source.selected.indices = [];
     } 
     else {
-        source.selected.indices = matching_rows;
+        if (matching_rows.length > 0) {
+            source.selected.indices = matching_rows;
+        } 
+        else {
+            source.selected.indices = [total_rows];
+        }
     }
 
     if (matching_rows.length === 0) {
@@ -259,6 +266,19 @@ code="""
     } 
     else {
         count.text = `${source.data["Model"].length} of ${source.data["Model"].length} models match these requirements`;
+    }
+"""))
+
+# when a user draws a box then reset all of the sliders and dropdowns
+bubble_chart.js_on_event("selectiongeometry", CustomJS(args=dict(source=source, price=price_slider, mmlu=mmlu_slider, context=context_select, open_source=open_source_select),
+    code="""
+    if (cb_obj.final) {
+        const boxed_rows = source.selected.indices;
+        price.value = [0, 30];
+        mmlu.value = 60;
+        context.value = "128000";
+        open_source.value = "Any";
+        setTimeout(() => {source.selected.indices = boxed_rows;}, 50);
     }
 """))
 
