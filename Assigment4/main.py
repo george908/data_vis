@@ -310,4 +310,4 @@ selected_models_chart.title.align = "center"
 
 # show the bokeh charts as a HTML file
 output_file("llm_comparison.html", title="LLM comparison", mode="inline")
-show(column(instructions, requirement_controls, row(column(bubble_chart, size_key), selected_models_chart), selected_table))
+show(column(instructions, requirement_controls, row(column(bubble_chart, size_key), selected_models_chart), selected_table, styles={"margin": "0 auto"}))
